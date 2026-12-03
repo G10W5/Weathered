@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "icon": "assets/weathered/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.weathered.fabric.WeatheredFabric"
+    ],
+    "client": [
+      "com.weathered.fabric.WeatheredFabricClient"
+    ]
+  },
+  "mixins": [
+    "weathered.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_min}",
+    "minecraft": "${fabric_mc_range}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

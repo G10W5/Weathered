@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+**/build/
+**/.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+out/
+
+# Minecraft / Modding runtime
+**/run/
+**/logs/
+**/crash-reports/
+*.log
+hs_err_pid*
+
+# OS
+.DS_Store
+Thumbs.db

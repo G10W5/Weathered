@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cap": "weathered:block/copper_wind_chimes",
+    "particle": "weathered:block/copper_wind_chimes"
+  },
+  "elements": [
+    {
+      "from": [7, 13, 7],
+      "to": [9, 16, 9],
+      "faces": {
+        "north": { "texture": "#cap" },
+        "east": { "texture": "#cap" },
+        "south": { "texture": "#cap" },
+        "west": { "texture": "#cap" },
+        "up": { "texture": "#cap" }
+      }
+    },
+    {
+      "from": [4, 12, 4],
+      "to": [12, 13, 12],
+      "faces": {
+        "north": { "texture": "#cap" },
+        "east": { "texture": "#cap" },
+        "south": { "texture": "#cap" },
+        "west": { "texture": "#cap" },
+        "up": { "texture": "#cap" },
+        "down": { "texture": "#cap" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "weathered:block/barometer_front",
+    "side": "weathered:block/barometer_side",
+    "top": "weathered:block/barometer_top",
+    "particle": "weathered:block/barometer_front"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 4],
+      "to": [13, 12, 12],
+      "faces": {
+        "north": { "texture": "#front" },
+        "south": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top" }
+      }
+    }
+  ]
+}

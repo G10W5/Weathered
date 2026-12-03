@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "P P",
+    "A A"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "P": "minecraft:oak_planks",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "weathered:amethyst_wind_chimes",
+    "count": 1
+  }
+}

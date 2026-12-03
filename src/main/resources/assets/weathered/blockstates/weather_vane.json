@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "weathered:block/weather_vane"
+    }
+  }
+}

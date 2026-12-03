@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "P P",
+    "I I"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "P": "minecraft:oak_planks",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "weathered:iron_wind_chimes",
+    "count": 1
+  }
+}

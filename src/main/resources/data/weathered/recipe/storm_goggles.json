@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "GCG"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "G": "minecraft:tinted_glass",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "weathered:storm_goggles",
+    "count": 1
+  }
+}
