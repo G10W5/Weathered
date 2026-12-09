@@ -13,10 +13,14 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.BiConsumer;
 
@@ -52,6 +56,8 @@ public final class DimensionalWeatherRenderer {
     private static final Identifier TEX_UPDRAFT = Identifier.fromNamespaceAndPath("weathered", "textures/environment/weather_updraft.png");
     private static final Identifier TEX_ENDER_STATIC = Identifier.fromNamespaceAndPath("weathered", "textures/environment/weather_ender_static.png");
     private static final Identifier TEX_STARDUST_VEIL = Identifier.fromNamespaceAndPath("weathered", "textures/environment/weather_stardust_veil.png");
+    private static final Identifier TEX_RAIN_RIPPLE = Identifier.fromNamespaceAndPath("weathered", "textures/environment/weather_rain_ripple.png");
+    private static final Identifier TEX_RAIN_CROWN = Identifier.fromNamespaceAndPath("weathered", "textures/environment/weather_rain_crown.png");
 
     private static final int FULL_BRIGHT = 0x00F000F0;
 
@@ -121,18 +127,48 @@ public final class DimensionalWeatherRenderer {
             }
             final float weight = w;
             switch (type) {
-                case DRIZZLE -> sink.draw(WeatherRenderTypes.resolve(TEX_DRIZZLE), (pose, vc) ->
-                        renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
-                                12, 0.48f, 0.07f, 0.0f, 0.48f, 0.16f, windX, windZ,
-                                0.84f * fDay, 0.90f * fDay, 0.98f * fDay, 0.48f, doubleSidedPipeline));
-                case DOWNPOUR -> sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_HEAVY), (pose, vc) ->
-                        renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
-                                15, 0.86f, 0.14f, 0.0f, 0.52f, 0.17f, windX, windZ,
-                                0.74f * fDay, 0.82f * fDay, 0.94f * fDay, 0.74f, doubleSidedPipeline));
-                case HAILSTORM -> sink.draw(WeatherRenderTypes.resolve(TEX_HAIL), (pose, vc) ->
-                        renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
-                                14, 1.05f, 0.16f, 0.0f, 0.50f, 0.20f, windX, windZ,
-                                0.86f * fDay, 0.93f * fDay, 1.00f * fDay, 0.78f, doubleSidedPipeline));
+                case DRIZZLE -> {
+                    sink.draw(WeatherRenderTypes.resolve(TEX_DRIZZLE), (pose, vc) ->
+                            renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
+                                    12, 0.48f, 0.07f, 0.0f, 0.48f, 0.16f, windX, windZ,
+                                    0.84f * fDay, 0.90f * fDay, 0.98f * fDay, 0.48f, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_RIPPLE), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    12, 1, 0.38f, 0.86f * fDay, 0.92f * fDay, 0.98f * fDay, 0.46f,
+                                    false, true, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_CROWN), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    12, 1, 0.38f, 0.86f * fDay, 0.92f * fDay, 0.98f * fDay, 0.42f,
+                                    false, false, doubleSidedPipeline));
+                }
+                case DOWNPOUR -> {
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_HEAVY), (pose, vc) ->
+                            renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
+                                    15, 0.86f, 0.14f, 0.0f, 0.52f, 0.17f, windX, windZ,
+                                    0.74f * fDay, 0.82f * fDay, 0.94f * fDay, 0.74f, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_RIPPLE), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.78f,
+                                    false, true, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_CROWN), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.74f,
+                                    false, false, doubleSidedPipeline));
+                }
+                case HAILSTORM -> {
+                    sink.draw(WeatherRenderTypes.resolve(TEX_HAIL), (pose, vc) ->
+                            renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
+                                    14, 1.05f, 0.16f, 0.0f, 0.50f, 0.20f, windX, windZ,
+                                    0.86f * fDay, 0.93f * fDay, 1.00f * fDay, 0.78f, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_RIPPLE), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    14, 1, 0.62f, 0.92f * fDay, 0.96f * fDay, 1.00f * fDay, 0.72f,
+                                    true, true, doubleSidedPipeline));
+                    sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_CROWN), (pose, vc) ->
+                            renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
+                                    14, 1, 0.62f, 0.92f * fDay, 0.96f * fDay, 1.00f * fDay, 0.80f,
+                                    true, false, doubleSidedPipeline));
+                }
                 case BLIZZARD -> {
                     sink.draw(WeatherRenderTypes.resolve(TEX_SNOW), (pose, vc) ->
                             renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
@@ -285,6 +321,141 @@ public final class DimensionalWeatherRenderer {
                         u0, u1, vBot, vTop,
                         r, g, b, colAlpha,
                         fadeBottom, true, doubleSidedPipeline);
+            }
+        }
+    }
+
+    /**
+     * World-locked 3D ground impact ripples and animated splash crowns on sky-exposed terrain, roofs, and water.
+     */
+    private static void renderGroundRainSplashes(
+            PoseStack.Pose pose, VertexConsumer vc, ClientLevel level, Vec3 camPos,
+            float time, float intensity, float density,
+            int radius, int slots, float coverageScale,
+            float r, float g, float b, float maxAlpha,
+            boolean isHail, boolean ripplePass, boolean doubleSidedPipeline
+    ) {
+        int camBx = (int) Math.floor(camPos.x);
+        int camBz = (int) Math.floor(camPos.z);
+        int rSq = radius * radius;
+        int minY = level.getMinY();
+
+        float smoothInt = smoothstep(0.0f, 1.0f, intensity);
+        float coverage = Math.min(0.95f, coverageScale * (0.30f + 0.70f * smoothInt) * Math.min(1.30f, density));
+        float baseAlpha = maxAlpha * smoothstep(0.0f, 0.30f, intensity) * (0.45f + 0.55f * smoothInt) * Math.min(1.20f, density);
+        if (baseAlpha <= 0.006f) return;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int d2 = dx * dx + dz * dz;
+                if (d2 > rSq) continue;
+
+                int bx = camBx + dx;
+                int bz = camBz + dz;
+                int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+                if (surfaceY <= minY + 1) continue;
+
+                cursor.set(bx, surfaceY - 1, bz);
+                BlockState belowState = level.getBlockState(cursor);
+                FluidState fluid = belowState.getFluidState();
+                boolean isWater = !fluid.isEmpty();
+                double exactY;
+                if (isWater) {
+                    exactY = (surfaceY - 1) + fluid.getHeight(level, cursor) + 0.025;
+                } else {
+                    VoxelShape shape = belowState.getCollisionShape(level, cursor);
+                    if (shape.isEmpty()) {
+                        cursor.set(bx, surfaceY - 2, bz);
+                        BlockState subState = level.getBlockState(cursor);
+                        if (!subState.getFluidState().isEmpty()) {
+                            isWater = true;
+                            exactY = (surfaceY - 2) + subState.getFluidState().getHeight(level, cursor) + 0.025;
+                        } else {
+                            VoxelShape subShape = subState.getCollisionShape(level, cursor);
+                            if (subShape.isEmpty()) continue;
+                            exactY = (surfaceY - 2) + subShape.max(Direction.Axis.Y) + 0.022;
+                        }
+                    } else {
+                        exactY = (surfaceY - 1) + shape.max(Direction.Axis.Y) + 0.022;
+                    }
+                }
+
+                if (Math.abs(exactY - camPos.y) > 14.0) continue;
+                float dist = (float) Math.hypot(bx + 0.5 - camPos.x, bz + 0.5 - camPos.z);
+                float distFade = smoothstep((float) radius, radius * 0.45f, dist);
+                if (distFade <= 0.008f) continue;
+
+                float ry = (float) (exactY - camPos.y);
+
+                for (int slot = 0; slot < slots; slot++) {
+                    long slotSalt = (slot + 1L) * 0x517CC1B727220A95L ^ (isHail ? 0x993311L : 0L);
+                    float period = (isHail ? 7.5f : 10.5f) + hash01(bx, bz, 0x3A11L ^ slotSalt) * (isHail ? 4.0f : 5.5f);
+                    float phase = hash01(bx, bz, 0x7B22L ^ slotSalt) * period;
+                    double tShifted = time + phase;
+                    int cycleIdx = (int) Math.floor(tShifted / period);
+                    float p = (float) ((tShifted - cycleIdx * period) / period);
+
+                    long cycSalt = slotSalt ^ (cycleIdx * 0x9E3779B97F4A7C15L);
+                    if (hash01(bx, bz, 0x1F2E3DL ^ cycSalt) > coverage) continue;
+
+                    double subX = 0.12 + 0.76 * hash01(bx, bz, 0x4A5B6CL ^ cycSalt);
+                    double subZ = 0.12 + 0.76 * hash01(bx, bz, 0x7D8E9FL ^ cycSalt);
+                    float cx = (float) (bx + subX - camPos.x);
+                    float cz = (float) (bz + subZ - camPos.z);
+                    float sizeHash = hash01(bx, bz, 0xA1B2C3L ^ cycSalt);
+
+                    if (ripplePass) {
+                        float maxRad = isWater ? 0.44f : (isHail ? 0.24f : 0.30f);
+                        float rad = lerp(0.07f, maxRad, (float) Math.sqrt(p)) * (0.85f + 0.30f * sizeHash);
+                        float alpha = (float) Math.sin(p * Math.PI) * (1.0f - p * 0.40f)
+                                * baseAlpha * distFade * (isWater ? 1.15f : 1.0f);
+                        alpha = Math.min(0.95f, alpha);
+                        if (alpha <= 0.008f) continue;
+
+                        emitQuadAlpha(pose, vc,
+                                cx - rad, ry, cz - rad, 0.0f, 0.0f, alpha,
+                                cx - rad, ry, cz + rad, 0.0f, 1.0f, alpha,
+                                cx + rad, ry, cz + rad, 1.0f, 1.0f, alpha,
+                                cx + rad, ry, cz - rad, 1.0f, 0.0f, alpha,
+                                r, g, b, doubleSidedPipeline);
+                    } else {
+                        if (p >= 0.72f) continue;
+                        float cp = p / 0.72f;
+                        int frame = Math.min(3, (int) (cp * 4.0f));
+                        float u0 = frame * 0.25f + 0.004f;
+                        float u1 = (frame + 1) * 0.25f - 0.004f;
+
+                        float hw = (isHail ? 0.16f : 0.19f) * (0.85f + 0.30f * sizeHash) * (isWater ? 1.18f : 1.0f);
+                        float h = (isHail ? 0.28f : 0.26f) * (0.85f + 0.30f * sizeHash) * (0.75f + 0.35f * cp);
+                        float alpha = Math.min(0.95f, (float) Math.sin(cp * Math.PI) * baseAlpha * distFade);
+                        if (alpha <= 0.008f) continue;
+
+                        double rot = hash01(bx, bz, 0xD4E5F6L ^ cycSalt) * Math.PI;
+                        float cCos = (float) Math.cos(rot);
+                        float cSin = (float) Math.sin(rot);
+                        float y0 = ry - 0.01f;
+                        float y1 = ry + h;
+
+                        float x0 = cx - cCos * hw, z0 = cz - cSin * hw;
+                        float x1 = cx + cCos * hw, z1 = cz + cSin * hw;
+                        emitQuadAlpha(pose, vc,
+                                x0, y0, z0, u0, 0.98f, alpha,
+                                x1, y0, z1, u1, 0.98f, alpha,
+                                x1, y1, z1, u1, 0.02f, alpha,
+                                x0, y1, z0, u0, 0.02f, alpha,
+                                r, g, b, doubleSidedPipeline);
+
+                        float p0x = cx + cSin * hw, p0z = cz - cCos * hw;
+                        float p1x = cx - cSin * hw, p1z = cz + cCos * hw;
+                        emitQuadAlpha(pose, vc,
+                                p0x, y0, p0z, u0, 0.98f, alpha,
+                                p1x, y0, p1z, u1, 0.98f, alpha,
+                                p1x, y1, p1z, u1, 0.02f, alpha,
+                                p0x, y1, p0z, u0, 0.02f, alpha,
+                                r, g, b, doubleSidedPipeline);
+                    }
+                }
             }
         }
     }

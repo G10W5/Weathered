@@ -244,9 +244,17 @@ public class WeatheredConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractTransparentBackground(GuiGraphicsExtractor graphics) {
+        drawBackdropAndTitle(graphics);
+    }
+
+    @Override
+    protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
+        drawBackdropAndTitle(graphics);
+    }
+
+    private void drawBackdropAndTitle(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, this.width, this.height, 0xC0101622);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
     }
 

@@ -1,5 +1,6 @@
 package com.weathered.client.render;
 
+import com.weathered.client.ClientVersionCompat;
 import com.weathered.client.ClientWeatherState;
 import com.weathered.common.config.WeatheredConfig;
 import com.weathered.common.gameplay.StormGogglesHelper;
@@ -35,7 +36,7 @@ public final class WeatherFogController {
             return;
         }
         // Never override underwater/lava/powder-snow fog
-        if (camera.getFluidInCamera() != FogType.NONE) {
+        if (ClientVersionCompat.getCameraFogType(camera) != FogType.NONE) {
             return;
         }
 

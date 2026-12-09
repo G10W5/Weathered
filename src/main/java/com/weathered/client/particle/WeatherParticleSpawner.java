@@ -7,6 +7,7 @@ import com.weathered.common.weather.WeatherType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Emits ONLY genuine surface-contact micro-details (ground rain/hail splashes on exposed surfaces,
@@ -42,8 +45,6 @@ public final class WeatherParticleSpawner {
         }
 
         WeatherSample sample = ClientWeatherState.currentSample();
-        WeatherType type = sample.type();
-        float intensity = sample.intensity();
         float density = Math.min(2.0f, config.particleDensity);
 
         RandomSource r = level.getRandom();
@@ -51,25 +52,32 @@ public final class WeatherParticleSpawner {
         double cy = cam.getY();
         double cz = cam.getZ();
 
-        switch (type) {
-            case DRIZZLE -> spawnGroundSplashes(level, r, cx, cy, cz, Math.max(2, Math.round(6 * intensity * density)), ParticleTypes.RAIN);
-            case DOWNPOUR -> {
-                spawnGroundSplashes(level, r, cx, cy, cz, Math.max(4, Math.round(16 * intensity * density)), ParticleTypes.SPLASH);
-                spawnGroundSplashes(level, r, cx, cy, cz, Math.max(3, Math.round(8 * intensity * density)), ParticleTypes.RAIN);
-                spawnCampfireSteam(level, r, cx, cy, cz);
-            }
-            case HAILSTORM -> spawnGroundSplashes(level, r, cx, cy, cz, Math.max(3, Math.round(10 * intensity * density)), ParticleTypes.SPLASH);
-            case GALE -> spawnWindLeaves(level, r, cx, cy, cz, Math.max(2, Math.round(5 * density)), sample.windX(), sample.windZ());
-            default -> {
-                if (sample.windSpeed() > 0.60f) {
-                    spawnWindLeaves(level, r, cx, cy, cz, 2, sample.windX(), sample.windZ());
-                }
-            }
+        // Smooth blend weights so ground splashes crossfade seamlessly during weather transitions
+        float drizzleW = ClientWeatherState.interpolatedWeatherWeight(WeatherType.DRIZZLE, 1.0f);
+        float downpourW = ClientWeatherState.interpolatedWeatherWeight(WeatherType.DOWNPOUR, 1.0f);
+        float hailW = ClientWeatherState.interpolatedWeatherWeight(WeatherType.HAILSTORM, 1.0f);
+
+        if (drizzleW > 0.05f) {
+            spawnGroundSplashes(level, r, cx, cy, cz, Math.max(1, Math.round(6 * drizzleW * density)), ParticleTypes.RAIN);
+        }
+        if (downpourW > 0.05f) {
+            spawnGroundSplashes(level, r, cx, cy, cz, Math.max(2, Math.round(14 * downpourW * density)), ParticleTypes.SPLASH);
+            spawnGroundSplashes(level, r, cx, cy, cz, Math.max(1, Math.round(8 * downpourW * density)), ParticleTypes.RAIN);
+            spawnCampfireSteam(level, r, cx, cy, cz);
+        }
+        if (hailW > 0.05f) {
+            spawnGroundSplashes(level, r, cx, cy, cz, Math.max(2, Math.round(10 * hailW * density)), ParticleTypes.SPLASH);
+        }
+
+        if (sample.type() == WeatherType.GALE) {
+            spawnWindLeaves(level, r, cx, cy, cz, Math.max(2, Math.round(5 * density)), sample.windX(), sample.windZ());
+        } else if (sample.windSpeed() > 0.60f) {
+            spawnWindLeaves(level, r, cx, cy, cz, 2, sample.windX(), sample.windZ());
         }
     }
 
     /**
-     * Spawns subtle impact splashes strictly at the exposed ground/roof/water surface (never floating midair).
+     * Spawns subtle impact splashes strictly at the exact exposed ground/roof/water top (never floating midair).
      */
     private static void spawnGroundSplashes(
             ClientLevel level,
@@ -78,18 +86,43 @@ public final class WeatherParticleSpawner {
             int count,
             ParticleOptions particle
     ) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int i = 0; i < count; i++) {
-            double px = cx + (r.nextDouble() - 0.5) * 24.0;
-            double pz = cz + (r.nextDouble() - 0.5) * 24.0;
-            BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(px, cy, pz));
-            if (Math.abs(surface.getY() - cy) > 14.0 || !level.canSeeSky(surface)) {
+            double px = cx + (r.nextDouble() - 0.5) * 18.0;
+            double pz = cz + (r.nextDouble() - 0.5) * 18.0;
+            int bx = (int) Math.floor(px);
+            int bz = (int) Math.floor(pz);
+            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+            if (surfaceY <= level.getMinY() + 1 || Math.abs(surfaceY - cy) > 14.0) {
                 continue;
             }
-            BlockState below = level.getBlockState(surface.below());
-            if (below.isAir()) {
+            cursor.set(bx, surfaceY, bz);
+            if (!level.canSeeSky(cursor)) {
                 continue;
             }
-            level.addParticle(particle, px, surface.getY() + 0.04, pz, 0.0, 0.03, 0.0);
+            cursor.set(bx, surfaceY - 1, bz);
+            BlockState below = level.getBlockState(cursor);
+            FluidState fluid = below.getFluidState();
+            double exactY;
+            if (!fluid.isEmpty()) {
+                exactY = (surfaceY - 1) + fluid.getHeight(level, cursor) + 0.03;
+            } else {
+                VoxelShape shape = below.getCollisionShape(level, cursor);
+                if (shape.isEmpty()) {
+                    cursor.set(bx, surfaceY - 2, bz);
+                    BlockState sub = level.getBlockState(cursor);
+                    if (!sub.getFluidState().isEmpty()) {
+                        exactY = (surfaceY - 2) + sub.getFluidState().getHeight(level, cursor) + 0.03;
+                    } else {
+                        VoxelShape subShape = sub.getCollisionShape(level, cursor);
+                        if (subShape.isEmpty()) continue;
+                        exactY = (surfaceY - 2) + subShape.max(Direction.Axis.Y) + 0.03;
+                    }
+                } else {
+                    exactY = (surfaceY - 1) + shape.max(Direction.Axis.Y) + 0.03;
+                }
+            }
+            level.addParticle(particle, px, exactY, pz, 0.0, 0.03, 0.0);
         }
     }
 

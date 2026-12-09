@@ -1,6 +1,6 @@
 # Weathered
 
-A multi-loader atmospheric weather & volumetric cloud overhaul mod for **Minecraft 26.1.2, 26.2, and 26.3** (**Fabric** & **NeoForge**).
+A multi-loader atmospheric weather & volumetric cloud overhaul mod for **Minecraft 26.1.2, 26.2, 26.3, and 26.4** (**Fabric** & **NeoForge**).
 
 ## Features
 
@@ -22,7 +22,7 @@ Requires **JDK 25**.
 ./gradlew buildUniversalJars
 ```
 
-This builds all six Stonecutter targets (`26.1.2`, `26.2`, `26.3` for both Fabric and NeoForge) and outputs universal JARs to `build/libs/`:
+This builds all eight Stonecutter targets (`26.1.2`, `26.2`, `26.3`, `26.4` for both Fabric and NeoForge) and outputs universal JARs to `build/libs/`:
 
 - `weathered-1.0.0-universal.jar` (Fabric + NeoForge)
 - `weathered-1.0.0-fabric-universal.jar` (Fabric)

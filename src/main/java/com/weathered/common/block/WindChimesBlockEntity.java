@@ -1,5 +1,6 @@
 package com.weathered.common.block;
 
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.gameplay.ShelterDetector;
 import com.weathered.common.registry.WeatheredBlockEntities;
 import com.weathered.common.weather.WeatherAccess;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * Animates chime sway angle and plays melodic breeze notes or urgent storm clatters.
  */
 public class WindChimesBlockEntity extends BlockEntity {
+    private static final SoundEvent SOUND_NOTE_IRON_XYLOPHONE = WeatheredVersionCompat.resolveSoundEvent("block.note_block.iron_xylophone");
+    private static final SoundEvent SOUND_NOTE_CHIME = WeatheredVersionCompat.resolveSoundEvent("block.note_block.chime");
     private float swayAngle = 0.0f;
     private float prevSwayAngle = 0.0f;
     private int nextChimeCooldown = 40;
@@ -54,8 +57,8 @@ public class WindChimesBlockEntity extends BlockEntity {
 
         SoundEvent sound = switch (kind) {
             case AMETHYST -> SoundEvents.AMETHYST_BLOCK_CHIME;
-            case IRON -> SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE.value();
-            case COPPER -> SoundEvents.NOTE_BLOCK_CHIME.value();
+            case IRON -> SOUND_NOTE_IRON_XYLOPHONE;
+            case COPPER -> SOUND_NOTE_CHIME;
         };
         float basePitch = switch (kind) {
             case AMETHYST -> 1.15f;

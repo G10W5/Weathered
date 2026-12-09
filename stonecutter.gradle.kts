@@ -4,7 +4,7 @@ import org.gradle.jvm.tasks.Jar
 plugins {
     id("dev.kikugie.stonecutter")
     id("net.fabricmc.fabric-loom") version "1.19.7" apply false
-    id("net.neoforged.moddev") version "2.0.149" apply false
+    id("net.neoforged.moddev") version "2.0.150" apply false
 }
 
 stonecutter active "26.1.2-fabric" /* [SC] DO NOT EDIT */
@@ -46,7 +46,7 @@ val packageCombinedUniversalJar = tasks.register<Jar>("packageCombinedUniversalJ
     archiveFileName.set("$modId-$modVersion-universal.jar")
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // Merge Fabric + NeoForge universal jars (unobfuscated MC 26.1.2 - 26.3 share identical common bytecode)
+    // Merge Fabric + NeoForge universal jars (unobfuscated MC 26.1.2 - 26.4 share identical common bytecode)
     from(zipTree(project(":26.1.2-fabric").layout.buildDirectory.file("libs/$modId-$modVersion+26.1.2-fabric.jar")))
     from(zipTree(project(":26.1.2-neoforge").layout.buildDirectory.file("libs/$modId-$modVersion+26.1.2-neoforge.jar"))) {
         exclude("META-INF/MANIFEST.MF")

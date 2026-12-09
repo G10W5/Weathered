@@ -1,6 +1,7 @@
 //? if fabric {
 package com.weathered.fabric;
 
+import com.weathered.client.ClientVersionCompat;
 import com.weathered.client.ClientWeatherState;
 import com.weathered.client.audio.WeatherAudioController;
 import com.weathered.client.gui.WeatheredConfigScreen;
@@ -16,7 +17,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 public final class WeatheredFabricClient implements ClientModInitializer {
     @Override
@@ -28,8 +28,8 @@ public final class WeatheredFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(EnderStormArcPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientWeatherState.handleEnderArc(payload)));
 
-        BlockEntityRenderers.register(WeatheredBlockEntities.WEATHER_VANE.get(), WeatherVaneRenderer::new);
-        BlockEntityRenderers.register(WeatheredBlockEntities.WIND_CHIMES.get(), WindChimesRenderer::new);
+        ClientVersionCompat.registerBlockEntityRenderer(WeatheredBlockEntities.WEATHER_VANE.get(), WeatherVaneRenderer::new);
+        ClientVersionCompat.registerBlockEntityRenderer(WeatheredBlockEntities.WIND_CHIMES.get(), WindChimesRenderer::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             ClientWeatherState.clientTick(mc);

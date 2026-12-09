@@ -19,6 +19,10 @@ public final class WeatheredMixinPlugin implements IMixinConfigPlugin {
     private static final String CLOUD_LEGACY_DESC = "(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V";
     private static final String CLOUD_263_DESC = "(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V";
     private static final String WEATHER_LEGACY_DESC = "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/state/level/WeatherRenderState;)V";
+    private static final String FOG_LEGACY_DESC = "(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;";
+    private static final String FOG_264_DESC = "(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;Z)Lnet/minecraft/client/renderer/fog/FogData;";
+    private static final String GUI_LEGACY_DESC = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V";
+    private static final String HUD_264_DESC = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
 
     private static volatile boolean weatherPassMixinActive = false;
 
@@ -55,6 +59,18 @@ public final class WeatheredMixinPlugin implements IMixinConfigPlugin {
                 weatherPassMixinActive = true;
             }
             return matches;
+        }
+        if (mixinClassName.endsWith("FogRendererMixin")) {
+            return hasMethod(targetClassName, "setupFog", FOG_LEGACY_DESC);
+        }
+        if (mixinClassName.endsWith("FogRenderer264Mixin")) {
+            return hasMethod(targetClassName, "setupFog", FOG_264_DESC);
+        }
+        if (mixinClassName.endsWith("GuiMixin")) {
+            return hasMethod(targetClassName, "extractRenderState", GUI_LEGACY_DESC);
+        }
+        if (mixinClassName.endsWith("Hud264Mixin")) {
+            return hasMethod(targetClassName, "extractRenderState", HUD_264_DESC);
         }
         return true;
     }

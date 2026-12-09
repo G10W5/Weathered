@@ -27,7 +27,8 @@ public abstract class CloudRenderer263Mixin {
     @Inject(
             method = "renderOit(Lnet/minecraft/client/CloudStatus;Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lnet/minecraft/client/renderer/oit/OitRenderPassProvider$Parameters;)V",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            require = 0
     )
     private void weathered$cancelVanillaCloudsOit263(CallbackInfo ci) {
         if (ShaderCompat.shouldSuppressVanillaClouds()) {

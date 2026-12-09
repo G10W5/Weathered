@@ -3,12 +3,12 @@ package com.weathered.common.registry;
 import com.weathered.common.block.BarometerBlock;
 import com.weathered.common.block.WeatherVaneBlock;
 import com.weathered.common.block.WindChimesBlock;
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.platform.WeatheredPlatform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -27,18 +27,18 @@ public final class WeatheredBlocks {
 
     public static void register(WeatheredPlatform platform) {
         WEATHER_VANE = registerBlock(platform, "weather_vane", WeatherVaneBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.5f, 4.0f).sound(SoundType.COPPER).noOcclusion());
+                WeatheredVersionCompat.withBlockSound(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.5f, 4.0f).noOcclusion(), "COPPER"));
         BAROMETER = registerBlock(platform, "barometer", BarometerBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.COPPER).noOcclusion());
+                WeatheredVersionCompat.withBlockSound(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(2.0f, 3.0f).noOcclusion(), "COPPER"));
         COPPER_WIND_CHIMES = registerBlock(platform, "copper_wind_chimes",
                 props -> new WindChimesBlock(WindChimesBlock.MaterialKind.COPPER, props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.2f).sound(SoundType.COPPER).noOcclusion());
+                WeatheredVersionCompat.withBlockSound(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.2f).noOcclusion(), "COPPER"));
         AMETHYST_WIND_CHIMES = registerBlock(platform, "amethyst_wind_chimes",
                 props -> new WindChimesBlock(WindChimesBlock.MaterialKind.AMETHYST, props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.2f).sound(SoundType.AMETHYST).noOcclusion());
+                WeatheredVersionCompat.withBlockSound(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.2f).noOcclusion(), "AMETHYST"));
         IRON_WIND_CHIMES = registerBlock(platform, "iron_wind_chimes",
                 props -> new WindChimesBlock(WindChimesBlock.MaterialKind.IRON, props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f).sound(SoundType.IRON).noOcclusion());
+                WeatheredVersionCompat.withBlockSound(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f).noOcclusion(), "IRON"));
     }
 
     private static Supplier<Block> registerBlock(

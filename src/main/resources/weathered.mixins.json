@@ -18,7 +18,9 @@
     "CloudRendererLegacyMixin",
     "CloudRenderer263Mixin",
     "FogRendererMixin",
+    "FogRenderer264Mixin",
     "GuiMixin",
+    "Hud264Mixin",
     "LevelRendererMixin",
     "SoundEngineMixin",
     "WeatherEffectRendererLegacyMixin"

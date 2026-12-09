@@ -1,5 +1,6 @@
 package com.weathered.client.audio;
 
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.config.WeatheredConfig;
 import com.weathered.common.weather.WeatherSample;
 import com.weathered.common.weather.WeatherType;
@@ -23,6 +24,12 @@ public final class SurfaceAcousticDetector {
     public enum SurfaceMaterial {
         WOOD, GLASS, STONE_METAL, LEAVES, WATER
     }
+
+    private static final SoundEvent SOUND_WOOD_STEP = WeatheredVersionCompat.resolveBlockStepSound("block.wood.step");
+    private static final SoundEvent SOUND_GLASS_STEP = WeatheredVersionCompat.resolveBlockStepSound("block.glass.step");
+    private static final SoundEvent SOUND_COPPER_STEP = WeatheredVersionCompat.resolveBlockStepSound("block.copper.step");
+    private static final SoundEvent SOUND_STONE_STEP = WeatheredVersionCompat.resolveBlockStepSound("block.stone.step");
+    private static final SoundEvent SOUND_GRASS_STEP = WeatheredVersionCompat.resolveBlockStepSound("block.grass.step");
 
     private SurfaceAcousticDetector() {
     }
@@ -57,10 +64,10 @@ public final class SurfaceAcousticDetector {
 
         boolean hail = type == WeatherType.HAILSTORM;
         SoundEvent sound = switch (mat) {
-            case WOOD -> SoundEvents.WOOD_STEP;
-            case GLASS -> SoundEvents.GLASS_STEP;
-            case STONE_METAL -> hail ? SoundEvents.COPPER_STEP : SoundEvents.STONE_STEP;
-            case LEAVES -> SoundEvents.GRASS_STEP;
+            case WOOD -> SOUND_WOOD_STEP;
+            case GLASS -> SOUND_GLASS_STEP;
+            case STONE_METAL -> hail ? SOUND_COPPER_STEP : SOUND_STONE_STEP;
+            case LEAVES -> SOUND_GRASS_STEP;
             case WATER -> SoundEvents.WATER_AMBIENT;
         };
 

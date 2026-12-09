@@ -3,7 +3,8 @@ package com.weathered.common.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.config.WeatheredConfig;
 import com.weathered.common.gameplay.ShelterDetector;
 import com.weathered.common.platform.Services;
@@ -15,13 +16,12 @@ import com.weathered.common.weather.WeatherType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Arrays;
 import java.util.Locale;
 
 /**
@@ -32,38 +32,40 @@ public final class WeatheredCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> spawnCmd = Commands.literal("spawn")
+                .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+        for (WeatherType weatherType : WeatherType.values()) {
+            if (weatherType == WeatherType.CLEAR) {
+                continue;
+            }
+            final String typeId = weatherType.id();
+            spawnCmd.then(Commands.literal(typeId)
+                    .executes(ctx -> spawn(ctx.getSource(), typeId, 0.85f, 480.0))
+                    .then(Commands.argument("intensity", WeatheredVersionCompat.floatArg(0.1f, 1.0f))
+                            .executes(ctx -> spawn(
+                                    ctx.getSource(),
+                                    typeId,
+                                    FloatArgumentType.getFloat(ctx, "intensity"),
+                                    480.0
+                            ))
+                            .then(Commands.argument("radius", WeatheredVersionCompat.doubleArg(64.0, 1600.0))
+                                    .executes(ctx -> spawn(
+                                            ctx.getSource(),
+                                            typeId,
+                                            FloatArgumentType.getFloat(ctx, "intensity"),
+                                            DoubleArgumentType.getDouble(ctx, "radius")
+                                    )))));
+        }
+
         dispatcher.register(Commands.literal("weathered")
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource())))
-                .then(Commands.literal("spawn")
-                        .requires(src -> Commands.LEVEL_GAMEMASTERS.check(src.permissions()))
-                        .then(Commands.argument("type", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                        Arrays.stream(WeatherType.values())
-                                                .filter(t -> t != WeatherType.CLEAR)
-                                                .map(WeatherType::id),
-                                        builder
-                                ))
-                                .executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "type"), 0.85f, 480.0))
-                                .then(Commands.argument("intensity", FloatArgumentType.floatArg(0.1f, 1.0f))
-                                        .executes(ctx -> spawn(
-                                                ctx.getSource(),
-                                                StringArgumentType.getString(ctx, "type"),
-                                                FloatArgumentType.getFloat(ctx, "intensity"),
-                                                480.0
-                                        ))
-                                        .then(Commands.argument("radius", DoubleArgumentType.doubleArg(64.0, 1600.0))
-                                                .executes(ctx -> spawn(
-                                                        ctx.getSource(),
-                                                        StringArgumentType.getString(ctx, "type"),
-                                                        FloatArgumentType.getFloat(ctx, "intensity"),
-                                                        DoubleArgumentType.getDouble(ctx, "radius")
-                                                ))))))
+                .then(spawnCmd)
                 .then(Commands.literal("clear")
-                        .requires(src -> Commands.LEVEL_GAMEMASTERS.check(src.permissions()))
+                        .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .executes(ctx -> clear(ctx.getSource())))
                 .then(Commands.literal("reload")
-                        .requires(src -> Commands.LEVEL_GAMEMASTERS.check(src.permissions()))
+                        .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .executes(ctx -> reload(ctx.getSource())))
         );
     }

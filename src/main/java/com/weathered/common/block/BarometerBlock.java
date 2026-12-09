@@ -1,6 +1,7 @@
 package com.weathered.common.block;
 
 import com.weathered.common.compat.CompatBridge;
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.registry.WeatheredBlockEntities;
 import com.weathered.common.weather.WeatherAccess;
 import com.weathered.common.weather.WeatherSample;
@@ -8,7 +9,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -75,7 +75,7 @@ public class BarometerBlock extends Block implements EntityBlock {
         if (!level.isClientSide()) {
             WeatherSample sample = WeatherAccess.sample(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
             sendForecast(player, sample);
-            level.playSound(null, pos, SoundEvents.COPPER_STEP, SoundSource.BLOCKS, 0.5f, 1.5f);
+            level.playSound(null, pos, WeatheredVersionCompat.resolveBlockStepSound("block.copper.step"), SoundSource.BLOCKS, 0.5f, 1.5f);
         }
         return InteractionResult.SUCCESS;
     }

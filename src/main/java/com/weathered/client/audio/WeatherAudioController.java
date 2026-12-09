@@ -1,6 +1,7 @@
 package com.weathered.client.audio;
 
 import com.weathered.client.ClientWeatherState;
+import com.weathered.common.compat.WeatheredVersionCompat;
 import com.weathered.common.config.WeatheredConfig;
 import com.weathered.common.weather.WeatherSample;
 import com.weathered.common.weather.WeatherType;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.Entity;
  * Manages smooth looping wind, precipitation, and dimensional ambient audio layers.
  */
 public final class WeatherAudioController {
+    private static final SoundEvent SOUND_SOUL_VALLEY_LOOP = WeatheredVersionCompat.resolveSoundEvent("ambient.soul_sand_valley.loop");
     private static WeatherAmbientSound rainLayer;
     private static WeatherAmbientSound windLayer;
     private static WeatherAmbientSound voidDroneLayer;
@@ -60,7 +62,7 @@ public final class WeatherAudioController {
             targetVoidVol = intensity * (type == WeatherType.ENDER_STORM ? 0.50f : 0.36f * lookDownFactor);
             voidPitch = type == WeatherType.ENDER_STORM ? 0.58f : 0.72f;
         }
-        voidDroneLayer = updateLayer(sm, voidDroneLayer, SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP.value(), targetVoidVol, voidPitch);
+        voidDroneLayer = updateLayer(sm, voidDroneLayer, SOUND_SOUL_VALLEY_LOOP, targetVoidVol, voidPitch);
 
         // 4. Surface-aware rain & hail patter
         SurfaceAcousticDetector.clientTick(mc, sample);
