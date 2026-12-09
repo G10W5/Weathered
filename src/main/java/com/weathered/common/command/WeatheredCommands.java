@@ -19,6 +19,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,12 +30,15 @@ import java.util.Locale;
  * Registers the server-side {@code /weathered} command suite.
  */
 public final class WeatheredCommands {
+    private static final PermissionProviderCheck<CommandSourceStack> REQUIRE_GAMEMASTER =
+            Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+
     private WeatheredCommands() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> spawnCmd = Commands.literal("spawn")
-                .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+                .requires(REQUIRE_GAMEMASTER);
         for (WeatherType weatherType : WeatherType.values()) {
             if (weatherType == WeatherType.CLEAR) {
                 continue;
@@ -62,10 +67,10 @@ public final class WeatheredCommands {
                         .executes(ctx -> status(ctx.getSource())))
                 .then(spawnCmd)
                 .then(Commands.literal("clear")
-                        .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(REQUIRE_GAMEMASTER)
                         .executes(ctx -> clear(ctx.getSource())))
                 .then(Commands.literal("reload")
-                        .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(REQUIRE_GAMEMASTER)
                         .executes(ctx -> reload(ctx.getSource())))
         );
     }
