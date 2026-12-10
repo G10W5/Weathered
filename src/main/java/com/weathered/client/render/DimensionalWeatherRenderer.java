@@ -131,10 +131,10 @@ public final class DimensionalWeatherRenderer {
                     sink.draw(WeatherRenderTypes.resolve(TEX_DRIZZLE), (pose, vc) ->
                             renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
                                     12, 0.48f, 0.07f, 0.0f, 0.48f, 0.16f, windX, windZ,
-                                    0.84f * fDay, 0.90f * fDay, 0.98f * fDay, 0.48f, doubleSidedPipeline));
+                                    0.76f * fDay, 0.84f * fDay, 0.94f * fDay, 0.40f, doubleSidedPipeline));
                     sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_RIPPLE), (pose, vc) ->
                             renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
-                                    12, 1, 0.38f, 0.86f * fDay, 0.92f * fDay, 0.98f * fDay, 0.46f,
+                                    12, 1, 0.38f, 0.86f * fDay, 0.92f * fDay, 0.98f * fDay, 0.36f,
                                     false, true, doubleSidedPipeline));
                     sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_CROWN), (pose, vc) ->
                             renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
@@ -145,14 +145,14 @@ public final class DimensionalWeatherRenderer {
                     sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_HEAVY), (pose, vc) ->
                             renderOverworldPrecipitation(pose, vc, level, camPos, time, weight, density,
                                     15, 0.86f, 0.14f, 0.0f, 0.52f, 0.17f, windX, windZ,
-                                    0.74f * fDay, 0.82f * fDay, 0.94f * fDay, 0.74f, doubleSidedPipeline));
+                                    0.62f * fDay, 0.72f * fDay, 0.86f * fDay, 0.56f, doubleSidedPipeline));
                     sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_RIPPLE), (pose, vc) ->
                             renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
-                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.78f,
+                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.60f,
                                     false, true, doubleSidedPipeline));
                     sink.draw(WeatherRenderTypes.resolve(TEX_RAIN_CROWN), (pose, vc) ->
                             renderGroundRainSplashes(pose, vc, level, camPos, time, weight, density,
-                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.74f,
+                                    15, 2, 0.82f, 0.82f * fDay, 0.90f * fDay, 0.98f * fDay, 0.66f,
                                     false, false, doubleSidedPipeline));
                 }
                 case HAILSTORM -> {
@@ -196,7 +196,7 @@ public final class DimensionalWeatherRenderer {
                 case PYROCLASTIC_SQUALL -> sink.draw(WeatherRenderTypes.resolve(TEX_PYROCLASTIC), (pose, vc) ->
                         render3DFlowRibbons(pose, vc, level, camPos, time, weight, density,
                                 24, 4, 5, 6.6f, 5.0f, 0.28f, wDirX, wDirZ,
-                                1.00f, 0.92f, 0.84f, 0.72f, doubleSidedPipeline));
+                                1.00f, 0.92f, 0.84f, 0.58f, doubleSidedPipeline));
                 case SOUL_GALE -> sink.draw(WeatherRenderTypes.resolve(TEX_SOUL_GALE), (pose, vc) ->
                         render3DFlowRibbons(pose, vc, level, camPos, time, weight, density,
                                 26, 4, 5, 6.8f, 4.8f, 0.22f, wDirX, wDirZ,
@@ -409,7 +409,7 @@ public final class DimensionalWeatherRenderer {
                         float maxRad = isWater ? 0.44f : (isHail ? 0.24f : 0.30f);
                         float rad = lerp(0.07f, maxRad, (float) Math.sqrt(p)) * (0.85f + 0.30f * sizeHash);
                         float alpha = (float) Math.sin(p * Math.PI) * (1.0f - p * 0.40f)
-                                * baseAlpha * distFade * (isWater ? 1.15f : 1.0f);
+                                * baseAlpha * distFade * (isWater ? 1.20f : 0.76f);
                         alpha = Math.min(0.95f, alpha);
                         if (alpha <= 0.008f) continue;
 
@@ -533,11 +533,15 @@ public final class DimensionalWeatherRenderer {
                         continue;
                     }
 
+                    float facing = Math.abs((float) (rx * (-dirZ) + rz * dirX)) / Math.max(0.001f, dist);
+                    float edgeFade = smoothstep(0.14f, 0.44f, facing);
+                    if (edgeFade <= 0.01f) continue;
+
                     float nearFade = smoothstep(2.2f, 5.6f, dist);
                     float farFade = smoothstep((float) maxDist, maxDist * 0.50f, dist);
                     float vertFade = smoothstep(16.0f, 8.0f, vertDist);
                     float tierAlpha = tier == 0 ? 1.0f : 0.78f;
-                    float alpha = baseAlpha * tierAlpha * colPresence * nearFade * farFade * vertFade
+                    float alpha = baseAlpha * tierAlpha * colPresence * nearFade * farFade * vertFade * edgeFade
                             * (0.72f + 0.28f * hash01(gx, gz, 0x998877L ^ tierSalt));
                     if (alpha <= 0.008f) continue;
 
@@ -645,10 +649,16 @@ public final class DimensionalWeatherRenderer {
                         continue;
                     }
 
-                    float nearFade = smoothstep(2.2f, 5.4f, dist3D);
+                    float facing = Math.abs((float) (rx * (-dirZ) + rz * dirX)) / Math.max(0.001f, horizDist);
+                    float edgeFade = smoothstep(0.14f, 0.44f, facing);
+                    if (edgeFade <= 0.01f) continue;
+
+                    float nearFade = flowSpeed >= 0.15f
+                            ? smoothstep(3.2f, 6.8f, dist3D)
+                            : smoothstep(2.2f, 5.4f, dist3D);
                     float farFade = smoothstep((float) maxDist, maxDist * 0.48f, dist3D);
                     float vertFade = smoothstep(13.5f, 6.0f, vertDist);
-                    float alpha = baseAlpha * colPresence * nearFade * farFade * vertFade
+                    float alpha = baseAlpha * colPresence * nearFade * farFade * vertFade * edgeFade
                             * (0.72f + 0.28f * hash01(gx, gz, 0x998877L ^ ySalt));
                     if (alpha <= 0.008f) continue;
 

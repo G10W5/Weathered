@@ -235,7 +235,9 @@ public final class LocalizedCloudRenderer {
     private static AtmospherePalette computeAtmospherePalette(float sunY, WeatherSample local) {
         float day = smoothstep(-0.14f, 0.26f, sunY);
         float golden = (float) Math.exp(-Math.pow((sunY - 0.04) / 0.21, 2.0));
-        float stormDarken = local.type() == WeatherType.CLEAR ? 0.0f : local.intensity() * local.type().severity() * 0.34f;
+        float stormDarken = local.type() == WeatherType.CLEAR
+                ? 0.0f
+                : Math.min(0.72f, local.intensity() * local.type().severity() * 0.56f);
 
         float topR = lerp(0.32f, 1.00f, day);
         float topG = lerp(0.39f, 0.995f, day);
@@ -261,11 +263,12 @@ public final class LocalizedCloudRenderer {
         rimB = lerp(rimB, 0.44f, golden);
 
         float darken = 1.0f - stormDarken;
+        float baseDamp = Math.max(0.14f, 1.0f - stormDarken * 1.18f);
         return new AtmospherePalette(
                 topR * darken, topG * darken, topB * darken,
-                baseR * (1.0f - stormDarken * 1.10f), baseG * (1.0f - stormDarken * 1.08f), baseB * (1.0f - stormDarken * 1.02f),
+                baseR * baseDamp, baseG * baseDamp, baseB * Math.max(0.16f, 1.0f - stormDarken * 1.10f),
                 rimR, rimG, rimB,
-                day * (1.0f - stormDarken * 0.55f),
+                day * Math.max(0.08f, 1.0f - stormDarken * 0.85f),
                 golden
         );
     }
@@ -323,20 +326,20 @@ public final class LocalizedCloudRenderer {
             double asx = -adz;
             double asz = adx;
 
-            double rx = (cx + adx * cell.radius() * 0.30) - camPos.x;
-            double rz = (cz + adz * cell.radius() * 0.30) - camPos.z;
+            double rx = (cx + adx * cell.radius() * 0.25) - camPos.x;
+            double rz = (cz + adz * cell.radius() * 0.25) - camPos.z;
             double dist = Math.hypot(rx, rz);
-            float horizonFade = smoothstep(640.0f, 380.0f, (float) dist);
+            float horizonFade = smoothstep(860.0f, 520.0f, (float) dist);
             if (horizonFade <= 0.01f) continue;
 
             float y = (float) (238.0 - camPos.y);
-            float halfLen = (float) Math.min(230.0, cell.radius() * 1.05);
-            float halfWid = (float) Math.min(160.0, cell.radius() * 0.72);
-            float alpha = Math.min(0.54f, str * 0.48f * densityScale) * horizonFade;
+            float halfLen = (float) Math.min(380.0, cell.radius() * 0.95);
+            float halfWid = (float) Math.min(280.0, cell.radius() * 0.78);
+            float alpha = Math.min(0.68f, str * 0.62f * densityScale) * horizonFade;
 
             drawOrientedHorizontalQuad(pose, vc, (float) rx, y, (float) rz,
                     (float) adx, (float) adz, (float) asx, (float) asz,
-                    halfLen, halfWid, pal.topR * 0.90f, pal.topG * 0.92f, pal.topB * 0.96f, alpha, doubleSidedPipeline);
+                    halfLen, halfWid, pal.topR * 0.62f, pal.topG * 0.66f, pal.topB * 0.74f, alpha, doubleSidedPipeline);
         }
     }
 
@@ -375,10 +378,12 @@ public final class LocalizedCloudRenderer {
                 for (WeatherCell cell : cells) {
                     stormInfluence = Math.max(stormInfluence, cell.sampleInterpolated(wx, wz, partialTick));
                 }
+                float clearMask = 1.0f - smoothstep(0.32f, 0.82f, stormInfluence);
+                if (clearMask <= 0.02f) continue;
 
                 double cloudScale = 0.85 + (n - 0.03) * 1.30;
                 double baseAltitude = 176.0 + SimplexNoise2D.noise(0x552211L, gx * 0.5, gz * 0.5) * 14.0;
-                float clusterAlpha = (float) Math.min(0.76, (0.42 + (n - 0.03) * 0.68) * densityScale) * horizonFade;
+                float clusterAlpha = (float) Math.min(0.76, (0.42 + (n - 0.03) * 0.68) * densityScale) * horizonFade * clearMask;
 
                 // Fixed world-horizontal cloud belly (completely immune to camera rotation when looking straight up!)
                 float bRx = (float) (wx - camPos.x);
@@ -441,14 +446,15 @@ public final class LocalizedCloudRenderer {
     }
 
     /**
-     * Stratum 3: Localized storm supercells, shelf clouds, towering cumulonimbus turrets & internal sheet lightning.
+     * Stratum 3: Full-footprint dark overcast storm canopy, towering cumulonimbus walls &amp; sheet lightning
+     * so storms block sunlight inside and are clearly visible from outside when traveling.
      */
     private static void collectOverworldStormSupercells(
             Vec3 camPos, Vector3f camForward, List<WeatherCell> cells,
             float time, float partialTick, Vector3f sunDir, AtmospherePalette pal,
             float densityScale, WeatheredConfig config
     ) {
-        int turretMultiplier = config.volumetricCloudQuality >= 2 ? 18 : (config.volumetricCloudQuality == 1 ? 13 : 9);
+        int turretMultiplier = config.volumetricCloudQuality >= 2 ? 22 : (config.volumetricCloudQuality == 1 ? 16 : 10);
 
         for (WeatherCell cell : cells) {
             float str = cell.currentStrength();
@@ -457,14 +463,14 @@ public final class LocalizedCloudRenderer {
             double cx = cell.interpolatedX(partialTick);
             double cz = cell.interpolatedZ(partialTick);
             double distToCenter = Math.hypot(cx - camPos.x, cz - camPos.z);
-            double maxDist = cell.radius() + 460.0;
+            double maxDist = cell.radius() + 680.0;
             if (distToCenter > maxDist) continue;
-            float horizonFade = smoothstep((float) maxDist, (float) (maxDist * 0.64), (float) distToCenter);
+            float horizonFade = smoothstep((float) maxDist, (float) (maxDist * 0.68), (float) distToCenter);
 
             WeatherType ov = cell.explicitOverride();
             boolean isSand = ov == WeatherType.SANDSTORM || (cell.moisture() < 0.35f && cell.kind() == FrontKind.SEVERE_FRONT);
             boolean isSnow = ov == WeatherType.BLIZZARD;
-            boolean severe = cell.kind() == FrontKind.SEVERE_FRONT || cell.peakIntensity() > 0.60f;
+            boolean severe = cell.kind() == FrontKind.SEVERE_FRONT || cell.peakIntensity() > 0.58f;
             boolean thunderCapable = severe && !isSand && !isSnow && config.enableCloudLightningFlashes;
 
             float lightningFlash = 0.0f;
@@ -475,9 +481,84 @@ public final class LocalizedCloudRenderer {
                 }
             }
 
-            double cloudRadius = Math.min(230.0, cell.radius() * 0.80);
+            // A. Full-footprint world-locked dark overcast canopy (2 overlapping horizontal strata)
+            double deckStep = 56.0;
+            double cellCoverR = cell.radius() * 1.08;
+            double minWX = Math.max(cx - cellCoverR, camPos.x - 480.0);
+            double maxWX = Math.min(cx + cellCoverR, camPos.x + 480.0);
+            double minWZ = Math.max(cz - cellCoverR, camPos.z - 480.0);
+            double maxWZ = Math.min(cz + cellCoverR, camPos.z + 480.0);
+            int gMinX = (int) Math.floor(minWX / deckStep);
+            int gMaxX = (int) Math.floor(maxWX / deckStep);
+            int gMinZ = (int) Math.floor(minWZ / deckStep);
+            int gMaxZ = (int) Math.floor(maxWZ / deckStep);
+            double baseDeckY = isSand ? Math.max(camPos.y + 26.0, 114.0) : (severe ? 142.0 : 158.0);
+            float canopyBaseAlpha = Math.min(0.96f, (0.62f + str * 0.36f) * densityScale) * horizonFade;
+
+            for (int gx = gMinX; gx <= gMaxX; gx++) {
+                for (int gz = gMinZ; gz <= gMaxZ; gz++) {
+                    double n = SimplexNoise2D.noise(0x98765L ^ cell.id(), gx * 0.45, gz * 0.45);
+                    double wx = gx * deckStep + SimplexNoise2D.noise(0x114477L, gx, gz) * 14.0;
+                    double wz = gz * deckStep + SimplexNoise2D.noise(0x225588L, gx, gz) * 14.0;
+                    double distToCell = Math.hypot(wx - cx, wz - cz);
+                    float fracDist = (float) (distToCell / Math.max(40.0, cell.radius()));
+                    float edgeMask = smoothstep(1.08f, 0.62f, fracDist);
+                    if (edgeMask <= 0.02f) continue;
+
+                    double distToCam = Math.hypot(wx - camPos.x, wz - camPos.z);
+                    float viewFade = smoothstep(500.0f, 340.0f, (float) distToCam);
+                    if (viewFade <= 0.01f) continue;
+
+                    for (int layer = 0; layer < 2; layer++) {
+                        double lx = wx + (layer == 1 ? 18.0 : 0.0);
+                        double lz = wz + (layer == 1 ? -16.0 : 0.0);
+                        double ly = baseDeckY + (layer == 0 ? -6.0 : 12.0) + n * 5.0;
+                        float rx = (float) (lx - camPos.x);
+                        float ry = (float) (ly - camPos.y);
+                        float rz = (float) (lz - camPos.z);
+                        float rad = (layer == 0 ? 68.0f : 74.0f) + (float) ((n * 0.5 + 0.5) * 15.0);
+                        if (rx * camForward.x + ry * camForward.y + rz * camForward.z < -rad * 1.4f) continue;
+
+                        float pDist = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
+                        float nearFade = smoothstep(8.0f, 22.0f, pDist);
+                        float alpha = canopyBaseAlpha * (layer == 0 ? 1.0f : 0.88f) * edgeMask * viewFade * nearFade;
+                        if (alpha <= 0.01f) continue;
+
+                        float stormDepth = severe ? (layer == 0 ? 0.90f : 0.82f) : (layer == 0 ? 0.74f : 0.64f);
+                        float[] rgb = shadeVolumetricPuff(rx, ry, rz, pDist, layer == 0 ? 0.08f : 0.28f,
+                                stormDepth, layer == 1 ? lightningFlash * 0.35f : lightningFlash * 0.20f, sunDir, pal);
+
+                        if (isSand) {
+                            float light = 0.34f + 0.56f * pal.sunVisibility;
+                            rgb[0] = lerp(rgb[0], 0.80f * light, 0.72f);
+                            rgb[1] = lerp(rgb[1], 0.58f * light, 0.72f);
+                            rgb[2] = lerp(rgb[2], 0.34f * light, 0.72f);
+                        } else if (isSnow) {
+                            float light = 0.32f + 0.62f * pal.sunVisibility;
+                            rgb[0] = lerp(rgb[0], 0.76f * light, 0.52f);
+                            rgb[1] = lerp(rgb[1], 0.82f * light, 0.52f);
+                            rgb[2] = lerp(rgb[2], 0.90f * light, 0.52f);
+                        } else {
+                            // Deep brooding storm charcoal-slate tint so Downpour / Hailstorm / Fog sky looks genuinely overcast
+                            float light = 0.24f + 0.44f * pal.sunVisibility;
+                            float shade = layer == 0 ? 0.80f : 0.95f;
+                            rgb[0] = lerp(rgb[0], 0.30f * light * shade, 0.62f);
+                            rgb[1] = lerp(rgb[1], 0.35f * light * shade, 0.62f);
+                            rgb[2] = lerp(rgb[2], 0.44f * light * shade, 0.62f);
+                        }
+
+                        long deckKey = (4L << 60) | (((long) (gx & 0xFFFFF)) << 28) | (((long) (gz & 0xFFFFF)) << 8) | layer;
+                        PUFF_BUFFER.add(allocPuff(rx, ry, rz, rad, rad * 0.92f, (float) (n * 3.14 + layer),
+                                rgb[0], rgb[1], rgb[2], alpha, 2 + ((gx + gz + layer) & 1),
+                                ((gx * 3 + gz + layer) & 2) != 0, true, deckKey));
+                    }
+                }
+            }
+
+            // B. Towering cumulonimbus wall turrets visible from far away while traveling
+            double cloudRadius = Math.min(360.0, cell.radius() * 0.85);
             double baseY = isSand ? Math.max(camPos.y + 22.0, 102.0) : (severe ? 138.0 : 158.0);
-            float baseAlpha = Math.min(0.80f, (0.44f + str * 0.38f) * densityScale) * horizonFade;
+            float baseAlpha = Math.min(0.88f, (0.50f + str * 0.40f) * densityScale) * horizonFade;
 
             for (int i = 0; i < turretMultiplier; i++) {
                 double ang = i * 2.39996 + cell.id() * 1.9 + time * 0.0008;
@@ -486,7 +567,7 @@ public final class LocalizedCloudRenderer {
                 double lz = cz + Math.sin(ang) * cloudRadius * frac;
 
                 float heightNorm = i < 4 ? (0.68f + 0.30f * (1.0f - i / 4.0f)) : (float) Math.max(0.08, (1.0 - frac) * 0.70);
-                double turretHeight = isSand ? 36.0 : (severe ? 80.0 : 34.0);
+                double turretHeight = isSand ? 44.0 : (severe ? 96.0 : 46.0);
                 double ly = baseY + heightNorm * turretHeight;
 
                 float rx = (float) (lx - camPos.x);
@@ -494,7 +575,7 @@ public final class LocalizedCloudRenderer {
                 float rz = (float) (lz - camPos.z);
 
                 float radiusX = (float) (cloudRadius * (i < 3 ? 0.48 : 0.34 + (1.0 - frac) * 0.14));
-                float radiusY = radiusX * (i < 4 && severe ? 0.76f : 0.56f);
+                float radiusY = radiusX * (i < 4 && severe ? 0.78f : 0.58f);
 
                 if (rx * camForward.x + ry * camForward.y + rz * camForward.z < -radiusX * 1.4f) {
                     continue;
@@ -506,7 +587,7 @@ public final class LocalizedCloudRenderer {
 
                 float roll = (float) Math.sin(i * 3.1 + cell.id()) * 0.28f;
                 float coreLightning = (i < 5) ? lightningFlash : lightningFlash * 0.35f;
-                float stormDepth = severe ? (0.48f + str * 0.24f) : (0.28f + str * 0.20f);
+                float stormDepth = severe ? (0.82f + str * 0.14f) : (0.62f + str * 0.16f);
                 float[] rgb = shadeVolumetricPuff(rx, ry, rz, pDist, heightNorm, stormDepth, coreLightning, sunDir, pal);
 
                 if (isSand) {
@@ -516,16 +597,16 @@ public final class LocalizedCloudRenderer {
                     rgb[2] = lerp(rgb[2], 0.40f * light, 0.70f);
                 } else if (isSnow) {
                     float light = 0.35f + 0.65f * pal.sunVisibility;
-                    rgb[0] = lerp(rgb[0], 0.88f * light, 0.45f);
-                    rgb[1] = lerp(rgb[1], 0.93f * light, 0.45f);
-                    rgb[2] = lerp(rgb[2], 0.99f * light, 0.45f);
+                    rgb[0] = lerp(rgb[0], 0.84f * light, 0.48f);
+                    rgb[1] = lerp(rgb[1], 0.89f * light, 0.48f);
+                    rgb[2] = lerp(rgb[2], 0.96f * light, 0.48f);
                 }
 
                 int tile = 2 + ((cell.id() + i) & 1);
                 boolean flipU = (((cell.id() * 7 + i) & 2) != 0);
                 boolean horizDeck = (i >= 4 && heightNorm < 0.32f);
                 float elev = Math.abs(ry) / Math.max(1.0f, pDist);
-                float alpha = baseAlpha * nearFade * (horizDeck ? 0.85f : smoothstep(0.95f, 0.72f, elev));
+                float alpha = baseAlpha * nearFade * (horizDeck ? 0.88f : smoothstep(0.95f, 0.72f, elev));
                 if (alpha <= 0.01f) continue;
 
                 long sortKey = (2L << 60) | (((long) (cell.id() & 0xFFFFFF)) << 16) | (i & 0xFFFFL);
@@ -603,11 +684,12 @@ public final class LocalizedCloudRenderer {
             double dx = cx - camPos.x;
             double dz = cz - camPos.z;
             double dist = Math.hypot(dx, dz);
-            double maxDist = cell.radius() + 420.0;
-            if (dist < 95.0 || dist > maxDist) continue;
+            double maxDist = cell.radius() + 640.0;
+            double distFromEdge = dist - cell.radius() * 0.72;
+            if (distFromEdge <= 25.0 || dist > maxDist) continue;
 
-            float distFade = smoothstep((float) maxDist, (float) (maxDist * 0.65), (float) dist)
-                    * smoothstep(95.0f, 175.0f, (float) dist);
+            float distFade = smoothstep((float) maxDist, (float) (maxDist * 0.68), (float) dist)
+                    * smoothstep(25.0f, 110.0f, (float) distFromEdge);
             if (distFade <= 0.01f) continue;
 
             double nx = -dx / dist;
@@ -619,20 +701,20 @@ public final class LocalizedCloudRenderer {
             boolean isSand = ov == WeatherType.SANDSTORM || (cell.moisture() < 0.35f && cell.kind() == FrontKind.SEVERE_FRONT);
             boolean isSnow = ov == WeatherType.BLIZZARD;
 
-            float cr = (isSand ? 0.84f : isSnow ? 0.90f : 0.62f) * dayLight;
-            float cg = (isSand ? 0.66f : isSnow ? 0.94f : 0.69f) * dayLight;
-            float cb = (isSand ? 0.42f : isSnow ? 0.98f : 0.80f) * dayLight;
-            float alpha = Math.min(0.22f, str * 0.22f * densityScale) * distFade;
+            float cr = (isSand ? 0.82f : isSnow ? 0.84f : 0.36f) * dayLight;
+            float cg = (isSand ? 0.62f : isSnow ? 0.90f : 0.42f) * dayLight;
+            float cb = (isSand ? 0.38f : isSnow ? 0.98f : 0.52f) * dayLight;
+            float alpha = Math.min(0.44f, str * 0.42f * densityScale) * distFade;
 
             float bottomY = (float) (Math.max(level.getMinY() + 24, camPos.y - 26.0) - camPos.y);
-            float topY = (float) ((isSand ? Math.max(camPos.y + 34.0, 108.0) : 144.0) - camPos.y);
+            float topY = (float) ((isSand ? Math.max(camPos.y + 34.0, 114.0) : 146.0) - camPos.y);
             float skewX = clampSigned(local.windX() * 5.0f, 7.5f);
             float skewZ = clampSigned(local.windZ() * 5.0f, 7.5f);
 
-            for (int layer = 0; layer < 2; layer++) {
-                float halfW = (float) Math.min(96.0, cell.radius() * (layer == 0 ? 0.46 : 0.36));
-                double depthOffset = layer == 0 ? cell.radius() * 0.10 : -cell.radius() * 0.14;
-                double lateralShift = layer == 0 ? -cell.radius() * 0.08 : cell.radius() * 0.10;
+            for (int layer = 0; layer < 3; layer++) {
+                float halfW = (float) Math.min(220.0, cell.radius() * (layer == 0 ? 0.62 : (layer == 1 ? 0.56 : 0.48)));
+                double depthOffset = cell.radius() * (layer == 0 ? 0.58 : (layer == 1 ? 0.22 : -0.16));
+                double lateralShift = cell.radius() * (layer == 0 ? -0.06 : (layer == 1 ? 0.08 : -0.04));
 
                 float px = (float) (cx - camPos.x + nx * depthOffset + tx * lateralShift);
                 float pz = (float) (cz - camPos.z + nz * depthOffset + tz * lateralShift);
@@ -640,7 +722,7 @@ public final class LocalizedCloudRenderer {
                 float z1 = pz - (float) tz * halfW;
                 float x2 = px + (float) tx * halfW;
                 float z2 = pz + (float) tz * halfW;
-                float layerAlpha = layer == 0 ? alpha : alpha * 0.70f;
+                float layerAlpha = alpha * (layer == 0 ? 0.82f : (layer == 1 ? 1.0f : 0.72f));
 
                 drawWorldQuad(pose, vc,
                         x1, bottomY, z1, 0.0f, 1.0f, layerAlpha,
@@ -924,38 +1006,41 @@ public final class LocalizedCloudRenderer {
         for (ClientWeatherState.EnderArc arc : ClientWeatherState.activeArcs()) {
             float lifeFrac = 1.0f - ((float) arc.ageTicks / (float) arc.maxTicks);
             float flicker = 0.72f + 0.28f * (float) Math.sin(arc.ageTicks * 1.9 + arc.seed);
-            float alpha = Math.min(0.96f, lifeFrac * flicker);
-            int segments = 11;
+            float baseAlpha = Math.min(0.96f, lifeFrac * flicker);
+            int segments = 18;
             double prevX = arc.x1 - camPos.x;
             double prevY = arc.y1 - camPos.y;
             double prevZ = arc.z1 - camPos.z;
             for (int s = 1; s <= segments; s++) {
                 double frac = (double) s / segments;
-                double jitter = s < segments ? Math.sin(arc.seed * 0.13 + s * 4.7) * 6.5 : 0.0;
-                double jitterY = s < segments ? Math.cos(arc.seed * 0.29 + s * 3.1) * 3.8 : 0.0;
+                float endFade = (float) Math.sin(Math.min(1.0, (s - 0.5) / segments) * Math.PI);
+                float alpha = baseAlpha * (0.25f + 0.75f * endFade);
+                double env = Math.sin(frac * Math.PI);
+                double jitter = s < segments ? (Math.sin(arc.seed * 0.17 + s * 6.3) * 5.8 + Math.cos(arc.seed * 0.43 + s * 11.7) * 2.6) * env : 0.0;
+                double jitterY = s < segments ? (Math.cos(arc.seed * 0.31 + s * 5.1) * 3.4 + Math.sin(arc.seed * 0.67 + s * 9.3) * 1.8) * env : 0.0;
                 double curX = (arc.x1 + (arc.x2 - arc.x1) * frac) - camPos.x + jitter;
                 double curY = (arc.y1 + (arc.y2 - arc.y1) * frac) - camPos.y + jitterY;
-                double curZ = (arc.z1 + (arc.z2 - arc.z1) * frac) - camPos.z - jitter * 0.6;
+                double curZ = (arc.z1 + (arc.z2 - arc.z1) * frac) - camPos.z - jitter * 0.65;
 
                 drawLightningBeam(pose, vc, (float) prevX, (float) prevY, (float) prevZ,
-                        (float) curX, (float) curY, (float) curZ, 0.55f, 0.98f, 0.88f, 1.00f, alpha, doubleSidedPipeline);
+                        (float) curX, (float) curY, (float) curZ, 0.22f, 0.98f, 0.90f, 1.00f, alpha, doubleSidedPipeline);
                 drawLightningBeam(pose, vc, (float) prevX, (float) prevY, (float) prevZ,
-                        (float) curX, (float) curY, (float) curZ, 1.75f, 0.68f, 0.20f, 1.00f, alpha * 0.42f, doubleSidedPipeline);
+                        (float) curX, (float) curY, (float) curZ, 0.68f, 0.70f, 0.22f, 1.00f, alpha * 0.45f, doubleSidedPipeline);
 
-                if (s == 3 || s == 7) {
-                    double bDir = s == 3 ? 1.0 : -1.0;
-                    double midX = curX + bDir * 9.0 + Math.cos(arc.seed + s) * 4.0;
-                    double midY = curY - 5.5 + Math.sin(arc.seed + s) * 3.0;
-                    double midZ = curZ + bDir * 7.0;
-                    double tipX = midX + bDir * 11.0;
-                    double tipY = midY - 7.0;
-                    double tipZ = midZ + bDir * 6.0;
+                if (s == 5 || s == 11) {
+                    double bDir = s == 5 ? 1.0 : -1.0;
+                    double midX = curX + bDir * 7.5 + Math.cos(arc.seed + s) * 3.5;
+                    double midY = curY - 4.8 + Math.sin(arc.seed + s) * 2.5;
+                    double midZ = curZ + bDir * 6.0;
+                    double tipX = midX + bDir * 8.5;
+                    double tipY = midY - 6.0;
+                    double tipZ = midZ + bDir * 5.0;
                     drawLightningBeam(pose, vc, (float) curX, (float) curY, (float) curZ,
-                            (float) midX, (float) midY, (float) midZ, 0.34f, 0.92f, 0.72f, 1.00f, alpha * 0.85f, doubleSidedPipeline);
+                            (float) midX, (float) midY, (float) midZ, 0.14f, 0.94f, 0.76f, 1.00f, alpha * 0.85f, doubleSidedPipeline);
                     drawLightningBeam(pose, vc, (float) curX, (float) curY, (float) curZ,
-                            (float) midX, (float) midY, (float) midZ, 1.05f, 0.62f, 0.16f, 1.00f, alpha * 0.32f, doubleSidedPipeline);
+                            (float) midX, (float) midY, (float) midZ, 0.42f, 0.64f, 0.18f, 1.00f, alpha * 0.34f, doubleSidedPipeline);
                     drawLightningBeam(pose, vc, (float) midX, (float) midY, (float) midZ,
-                            (float) tipX, (float) tipY, (float) tipZ, 0.24f, 0.86f, 0.58f, 1.00f, alpha * 0.60f, doubleSidedPipeline);
+                            (float) tipX, (float) tipY, (float) tipZ, 0.10f, 0.88f, 0.60f, 1.00f, alpha * 0.55f, doubleSidedPipeline);
                 }
 
                 prevX = curX;
@@ -976,7 +1061,7 @@ public final class LocalizedCloudRenderer {
         float b = lerp(pal.baseB, pal.topB, h);
 
         if (stormDepth > 0.001f) {
-            float damp = 1.0f - stormDepth * lerp(0.56f, 0.22f, h);
+            float damp = 1.0f - stormDepth * lerp(0.74f, 0.34f, h);
             r *= damp * 0.96f;
             g *= damp * 0.99f;
             b *= damp * 1.06f;
@@ -986,7 +1071,7 @@ public final class LocalizedCloudRenderer {
             float invD = 1.0f / dist;
             float cosTheta = (rx * invD) * sunDir.x + (ry * invD) * sunDir.y + (rz * invD) * sunDir.z;
             if (cosTheta > 0.0f) {
-                float scatter = (float) Math.pow(cosTheta, 5.0) * 0.36f * pal.sunVisibility * (1.0f - stormDepth * 0.45f);
+                float scatter = (float) Math.pow(cosTheta, 5.0) * 0.36f * pal.sunVisibility * Math.max(0.05f, 1.0f - stormDepth * 0.82f);
                 r += pal.rimR * scatter;
                 g += pal.rimG * scatter;
                 b += pal.rimB * scatter;
