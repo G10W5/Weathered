@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/01-hero-banner.png" alt="Weathered Volumetric Weather" width="100%" />
+  <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/banners/hero-banner.png" alt="Weathered Volumetric Weather" width="100%" />
 </p>
 
 <h3 align="center">Volumetric clouds, localized weather fronts &amp; 16 dimensional weather systems.</h3>
@@ -10,87 +10,102 @@
 
 ---
 
-## Overworld
+<p align="center">
+  <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/banners/title-overworld.png" alt="Overworld" width="100%" />
+</p>
 
-![Volumetric Clouds & Downpour](images/02-overworld-downpour.png)
-*Volumetric cumulus/storm decks, slanted rain sheets &amp; ground puddle splashes*
+![Downpour & Ground Splashes](https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.32.41.png)
+*Downpour, volumetric clouds &amp; ground puddle splashes*
 
 <table>
   <tr>
     <td width="50%">
-      <img src="images/03-rain-splashes-closeup.png" alt="Ground Rain Splashes & Ripples" width="100%" />
-      <p align="center"><em>3D ground ripples &amp; splash crowns</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.32.14.png" alt="Volumetric Clouds & Rain" width="100%" />
+      <p align="center"><em>Volumetric cloud decks &amp; heavy rain</em></p>
     </td>
     <td width="50%">
-      <img src="images/04-blizzard.png" alt="Blizzard" width="100%" />
-      <p align="center"><em>Blizzard whiteout &amp; blowing snow</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.33.10.png" alt="3D Ground Ripples & Splash Crowns" width="100%" />
+      <p align="center"><em>3D ground ripples &amp; splash crowns</em></p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="images/05-sandstorm.png" alt="Sandstorm" width="100%" />
-      <p align="center"><em>Desert Sandstorm</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.33.51.png" alt="Blizzard Whiteout" width="100%" />
+      <p align="center"><em>Blizzard whiteout &amp; blowing snow</em></p>
     </td>
     <td width="50%">
-      <img src="images/06-dense-fog.png" alt="Dense Fog" width="100%" />
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.35.34.png" alt="Dense Fog / Mist" width="100%" />
       <p align="center"><em>Dense Fog / Mist</em></p>
     </td>
   </tr>
-</table>
-
----
-
-## The Nether
-
-<table>
   <tr>
     <td width="50%">
-      <img src="images/07-nether-ashfall-brimstone.png" alt="Nether Ashfall & Brimstone Haze" width="100%" />
-      <p align="center"><em>Ashfall &amp; Brimstone Haze</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.34.33.png" alt="Desert Sandstorm" width="100%" />
+      <p align="center"><em>Desert Sandstorm</em></p>
     </td>
     <td width="50%">
-      <img src="images/08-nether-pyroclastic-soul.png" alt="Pyroclastic Squall & Soul Gale" width="100%" />
-      <p align="center"><em>Pyroclastic Squall &amp; Soul Gale</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.34.48.png" alt="Badlands Sandstorm" width="100%" />
+      <p align="center"><em>Badlands Sandstorm</em></p>
     </td>
   </tr>
 </table>
 
 ---
 
-## The End
+<p align="center">
+  <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/banners/title-nether.png" alt="The Nether" width="100%" />
+</p>
 
 <table>
   <tr>
     <td width="50%">
-      <img src="images/09-end-storm.png" alt="Ender Storm" width="100%" />
-      <p align="center"><em>Ender Storm &amp; Abyssal Upwelling</em></p>
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.36.17.png" alt="Brimstone Haze" width="100%" />
+      <p align="center"><em>Brimstone Haze</em></p>
     </td>
     <td width="50%">
-      <img src="images/10-end-cosmic-aurora.png" alt="Cosmic Aurora" width="100%" />
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.37.17.png" alt="Pyroclastic Squall" width="100%" />
+      <p align="center"><em>Pyroclastic Squall</em></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/banners/title-end.png" alt="The End" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.38.57.png" alt="Cosmic Aurora" width="100%" />
       <p align="center"><em>Cosmic Aurora</em></p>
     </td>
+    <td width="50%">
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.41.02.png" alt="Abyssal Upwelling" width="100%" />
+      <p align="center"><em>Abyssal Upwelling</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.38.33.png" alt="Ender Storm" width="100%" />
+      <p align="center"><em>Ender Storm</em></p>
+    </td>
+    <td width="50%">
+      <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.38.40.png" alt="Ender Storm Arcs" width="100%" />
+      <p align="center"><em>Ender Storm static arcs</em></p>
+    </td>
   </tr>
 </table>
 
 ---
 
-## Shaders, Occlusion &amp; Instruments
+<p align="center">
+  <img src="https://raw.githubusercontent.com/G10W5/Weathered/main/docs/banners/title-occlusion.png" alt="Shelter & Occlusion" width="100%" />
+</p>
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="images/11-iris-shaders.png" alt="Iris Shader Support" width="100%" />
-      <p align="center"><em>Full Iris shaderpack compatibility</em></p>
-    </td>
-    <td width="50%">
-      <img src="images/12-roof-occlusion.png" alt="Roof Occlusion" width="100%" />
-      <p align="center"><em>Strict roof, glass &amp; shelter occlusion</em></p>
-    </td>
-  </tr>
-</table>
-
-![Barometer, Weather Vane, Wind Chimes & Storm Goggles](images/13-blocks-items.png)
-*Barometer, Weather Vane, Copper/Iron/Amethyst Wind Chimes &amp; Storm Goggles*
+![Roof, Glass & Interior Occlusion](https://raw.githubusercontent.com/G10W5/Weathered/main/docs/2026-12-10_12.42.08.png)
+*Strict roof, glass &amp; shelter occlusion*
 
 ---
 
